@@ -35,7 +35,11 @@ const activeModels = () => {
     models.splice(sol,1);
     models.splice(models.indexOf('GPT-6 Astra')+1,0,'GPT-6.1 Sol');
   }
-  for(const [model,after] of [['GPT-6.1 Terra','GPT-6.1 Sol'],['GPT-6 Luna','GPT-6.1 Terra']]){
+  for(const [model,after] of [
+    ['GPT-6.2 Sol','GPT-6 Astra'],
+    ['GPT-6.1 Terra','GPT-6.1 Sol'],
+    ['GPT-6 Luna','GPT-6.1 Terra']
+  ]){
     const index=models.indexOf(model);
     if(index>=0&&models.includes(after)){
       models.splice(index,1);
@@ -174,4 +178,4 @@ function route(){
   }else {if(hash==='#image-scores')imageMetric='quality';if(hash==='#scores')metric='quality';else if(metric==='quality'&&hash!=='#images'&&hash!=='#image-scores'&&hash!=='#videos'&&hash!=='#websites')metric='seconds';renderOverview();}
   if(hash==='#websites')document.getElementById('website-benchmark')?.scrollIntoView({behavior:'instant'});else if(hash==='#videos')document.getElementById('video-benchmark')?.scrollIntoView({behavior:'instant'});else if(hash==='#images'||hash==='#image-scores')document.getElementById('image-benchmark')?.scrollIntoView({behavior:'instant'});else window.scrollTo(0,0);
 }
-Promise.all([fetch('data.json?revision=d296c878c4eb',{cache:'no-cache'}),fetch('quality.json?revision=30e038a7d92e',{cache:'no-cache'}),fetch('images.json?revision=cf2fb1209c63',{cache:'no-cache'}),fetch('videos.json?revision=bd4640b68e8f',{cache:'no-cache'}),fetch('websites.json?revision=5ffb98a510cc',{cache:'no-cache'})].map(p=>p.then(r=>{if(!r.ok)throw new Error('无法读取数据');return r.json();}))).then(([data,quality,images,videos,websites])=>{DATA={...data,quality,images,videos,websites};document.querySelector('.snapshot b').textContent=[data.snapshot,quality.updated,images.snapshot,videos.snapshot,websites.updated].sort().at(-1).replaceAll('-','.');route();window.addEventListener('hashchange',()=>{detailQuery='';imageDetailQuery='';videoDetailQuery='';websiteDetailQuery='';route();});}).catch(()=>{app.innerHTML='<div class="error-state">数据加载失败，请刷新页面重试。</div>';});
+Promise.all([fetch('data.json?revision=34ed53b38c84',{cache:'no-cache'}),fetch('quality.json?revision=30e038a7d92e',{cache:'no-cache'}),fetch('images.json?revision=cf2fb1209c63',{cache:'no-cache'}),fetch('videos.json?revision=bd4640b68e8f',{cache:'no-cache'}),fetch('websites.json?revision=5ffb98a510cc',{cache:'no-cache'})].map(p=>p.then(r=>{if(!r.ok)throw new Error('无法读取数据');return r.json();}))).then(([data,quality,images,videos,websites])=>{DATA={...data,quality,images,videos,websites};document.querySelector('.snapshot b').textContent=[data.snapshot,quality.updated,images.snapshot,videos.snapshot,websites.updated].sort().at(-1).replaceAll('-','.');route();window.addEventListener('hashchange',()=>{detailQuery='';imageDetailQuery='';videoDetailQuery='';websiteDetailQuery='';route();});}).catch(()=>{app.innerHTML='<div class="error-state">数据加载失败，请刷新页面重试。</div>';});
