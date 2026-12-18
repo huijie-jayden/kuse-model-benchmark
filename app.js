@@ -37,6 +37,7 @@ const activeModels = () => {
   }
   for(const [model,after] of [
     ['GPT-6.2 Sol','GPT-6 Astra'],
+    ['GPT-6.3 Astra','GPT-6 Astra'],
     ['GPT-6.1 Terra','GPT-6.1 Sol'],
     ['GPT-6 Luna','GPT-6.1 Terra']
   ]){
@@ -89,6 +90,7 @@ function renderMatrix(){
   const modelBest=chooseBest(activeModels().map(m=>stats(rowsFor(m))[metric]).filter(numeric));
   function cell(model,cat,winner,overall=false){
     const s=stats(rowsFor(model,cat)), value=s[metric], n=s[metric+'N'];
+    if(metric==='quality' && model && !numeric(value) && !DATA.quality.sources.some(source=>source.model===model)) return '<td class="missing" aria-label="尚无质量评分"></td>';
     const isBest=numeric(winner)&&numeric(value)&&Math.abs(value-winner)<1e-9;
     const shade=numeric(value)?metric==='quality'?'#edf6f0':`rgba(231,235,241,${Math.min(.68,.1+value/(metric==='seconds'?1200:12000)*.55)})`:'#fafbfc';
     const desc=`${model||'所有实际模型'} · ${cat||'全部分类'}：${metricName()} ${fmt(value)} ${unit()}，${n} 条有效记录`;
@@ -178,4 +180,4 @@ function route(){
   }else {if(hash==='#image-scores')imageMetric='quality';if(hash==='#scores')metric='quality';else if(metric==='quality'&&hash!=='#images'&&hash!=='#image-scores'&&hash!=='#videos'&&hash!=='#websites')metric='seconds';renderOverview();}
   if(hash==='#websites')document.getElementById('website-benchmark')?.scrollIntoView({behavior:'instant'});else if(hash==='#videos')document.getElementById('video-benchmark')?.scrollIntoView({behavior:'instant'});else if(hash==='#images'||hash==='#image-scores')document.getElementById('image-benchmark')?.scrollIntoView({behavior:'instant'});else window.scrollTo(0,0);
 }
-Promise.all([fetch('data.json?revision=34ed53b38c84',{cache:'no-cache'}),fetch('quality.json?revision=51624662632a',{cache:'no-cache'}),fetch('images.json?revision=cf2fb1209c63',{cache:'no-cache'}),fetch('videos.json?revision=bd4640b68e8f',{cache:'no-cache'}),fetch('websites.json?revision=5ffb98a510cc',{cache:'no-cache'})].map(p=>p.then(r=>{if(!r.ok)throw new Error('无法读取数据');return r.json();}))).then(([data,quality,images,videos,websites])=>{DATA={...data,quality,images,videos,websites};document.querySelector('.snapshot b').textContent=[data.snapshot,quality.updated,images.snapshot,videos.snapshot,websites.updated].sort().at(-1).replaceAll('-','.');route();window.addEventListener('hashchange',()=>{detailQuery='';imageDetailQuery='';videoDetailQuery='';websiteDetailQuery='';route();});}).catch(()=>{app.innerHTML='<div class="error-state">数据加载失败，请刷新页面重试。</div>';});
+Promise.all([fetch('data.json?revision=b8314c9a9305',{cache:'no-cache'}),fetch('quality.json?revision=51624662632a',{cache:'no-cache'}),fetch('images.json?revision=cf2fb1209c63',{cache:'no-cache'}),fetch('videos.json?revision=bd4640b68e8f',{cache:'no-cache'}),fetch('websites.json?revision=5ffb98a510cc',{cache:'no-cache'})].map(p=>p.then(r=>{if(!r.ok)throw new Error('无法读取数据');return r.json();}))).then(([data,quality,images,videos,websites])=>{DATA={...data,quality,images,videos,websites};document.querySelector('.snapshot b').textContent=[data.snapshot,quality.updated,images.snapshot,videos.snapshot,websites.updated].sort().at(-1).replaceAll('-','.');route();window.addEventListener('hashchange',()=>{detailQuery='';imageDetailQuery='';videoDetailQuery='';websiteDetailQuery='';route();});}).catch(()=>{app.innerHTML='<div class="error-state">数据加载失败，请刷新页面重试。</div>';});
